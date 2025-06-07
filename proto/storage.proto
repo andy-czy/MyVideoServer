@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package tritontube;
+
+option go_package = "internal/proto;proto";
+
+service VideoFileStorageService {
+  rpc ReadFile(ReadFileRequest) returns (ReadFileResponse);
+  rpc WriteFile(WriteFileRequest) returns (WriteFileResponse);
+  rpc RemoveFile(RemoveFileRequest) returns (RemoveFileResponse);
+}
+
+message ReadFileRequest {
+  string file_name = 1;
+  bytes data = 2;
+}
+
+message ReadFileResponse {
+  string response = 1;
+}
+
+message WriteFileRequest {
+  string file_name = 1;
+}
+
+message WriteFileResponse {
+  bytes data = 1;
+}
+
+message RemoveFileRequest {
+  string file_name = 1;
+}
+
+message RemoveFileResponse {
+  string response = 1;
+}
