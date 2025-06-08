@@ -6,7 +6,6 @@ import (
 	"log"
 	"net"
 	"os"
-	"path/filepath"
 	"strings"
 	"tritontube/internal/web"
 )
@@ -25,15 +24,6 @@ func printUsage() {
 	flag.PrintDefaults()
 	fmt.Println()
 	fmt.Println("Example: ./program sqlite db.db fs /path/to/videos")
-}
-
-func parseStoragePaths(s []string) []string {
-	storagePaths := make([]string, len(s))
-
-	for i, s := range s {
-		storagePaths[i] = filepath.Join("./storage", strings.Split(s, ":")[1])
-	}
-	return storagePaths
 }
 
 func main() {
@@ -87,14 +77,10 @@ func main() {
 		options := strings.Split(contentServiceOptions, ",")
 		adminNode := options[0]
 		storageNodes := options[1:]
-		storagePaths := parseStoragePaths(storageNodes)
-		for _, storagePath := range storagePaths {
-			err := os.MkdirAll(storagePath, os.ModePerm)
-			if err != nil {
-				log.Println("Error creating file system:", err)
-			}
-		}
-		contentService = &web.NetworkVideoContentService{AdminNode: adminNode, StorageNodes: storageNodes}
+		newContentService := web.NewNetworkVideoContentService(adminNode, storageNodes)
+		go newContentService.StartAdminNode()
+		newContentService.InitializeStorageNodes()
+		contentService = newContentService
 	}
 
 	// Start the server

@@ -3,6 +3,12 @@ package main
 import (
 	"flag"
 	"fmt"
+	"google.golang.org/grpc"
+	"log"
+	"net"
+	"strconv"
+	"tritontube/internal/proto"
+	"tritontube/internal/storage"
 )
 
 func main() {
@@ -27,4 +33,17 @@ func main() {
 	fmt.Printf("Port: %d\n", *port)
 	fmt.Printf("Base Directory: %s\n", baseDir)
 
+	address := *host + ":" + strconv.Itoa(*port)
+	listener, err := net.Listen("tcp", address)
+	if err != nil {
+		log.Fatalln("Error starting storage server:", err)
+	}
+	fmt.Println("Starting storage server on:", address)
+
+	s := grpc.NewServer()
+	storageServer := storage.NewStorageServer(baseDir)
+	proto.RegisterVideoFileStorageServiceServer(s, storageServer)
+	if err := s.Serve(listener); err != nil {
+		log.Fatalf("failed to serve on grpc server: %v", err)
+	}
 }
